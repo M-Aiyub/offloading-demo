@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הדגמה: Cognitive offloading (UCL)</title>
+<meta name="claude:search" content="הדגמה קצרה בעברית של ניסוי זיכרון: מוצגות סדרות אימוג'י, מופיע רמז (זכור, הישען על תזכורת או שכח), ואז נבדק זיכרון המיקום. בסוף מתקבל קישור לשליחת התוצאה לטופס. דומה למשימת זיכרון בפסיכולוגיה קוגניטיבית ולמצגת של קורס.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2230;--mut:#5b6475;--line:#dfe3ec;--acc:#3b4cca;--r:#2563eb;--o:#059669;--f:#d9480f;--ok:#16a34a;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1c1f28;--ink:#eef0f6;--mut:#a3abbd;--line:#2d3240;--acc:#8b97ff;--r:#6ea0ff;--o:#34d399;--f:#fb923c;--ok:#4ade80;--bad:#f87171}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px}
+h1{font-size:1.45rem;margin:6px 0 4px;line-height:1.3}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:.92rem}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 22px;min-height:52px;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:disabled{opacity:.45;cursor:default}
+button.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+input[type=text]{font:inherit;width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.cues{display:grid;gap:10px;margin:12px 0}
+.cue{border-radius:12px;padding:12px 14px;border:2px solid;font-size:.98rem}
+.cue b{display:block;font-size:1.1rem}
+.cR{border-color:var(--r)}.cR b{color:var(--r)}
+.cO{border-color:var(--o)}.cO b{color:var(--o)}
+.cF{border-color:var(--f)}.cF b{color:var(--f)}
+.prog{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:6px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.stage{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.stim{font-size:104px;line-height:1.1;min-height:120px}
+.fix{font-size:64px;color:var(--mut)}
+.cuebox{width:100%;border-radius:16px;border:3px solid;padding:22px 12px}
+.cuebox b{display:block;font-size:2rem}
+.cuebox span{font-size:1rem}
+.q{font-weight:600;font-size:1.05rem}
+.opts{display:flex;gap:10px;direction:ltr;justify-content:center;flex-wrap:wrap}
+.opts button{min-width:64px;font-size:1.3rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.opts button.hint{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opts button.right{border-color:var(--ok)}
+.opts button.wrong{border-color:var(--bad)}
+ol.steps{margin:4px 0 8px;padding-inline-start:22px;line-height:1.7}
+.prog+div+.q,.card>.q:first-of-type{margin-top:14px}
+.notebox{margin-top:14px;display:flex;gap:10px;align-items:center;align-self:stretch;justify-content:flex-start}.notecard{border:2px solid var(--o);background:color-mix(in srgb,var(--o) 10%,var(--card));border-radius:10px;padding:6px 10px;text-align:center}.notecard .t{font-size:.8rem;font-weight:700;color:var(--o)}.notecard .seq{display:flex;gap:6px;direction:ltr;font-size:26px}.notecard .seq span{display:flex;flex-direction:column;align-items:center;line-height:1.1}.notecard .seq small{font-size:.7rem;color:var(--mut)}
+.note{border-inline-start:4px solid var(--o);padding:8px 12px;background:color-mix(in srgb,var(--o) 10%,var(--card));border-radius:8px;font-size:.95rem}
+textarea{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;direction:ltr;min-height:76px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+"use strict";
+/* ===== הגדרות ===== */
+var CFG={
+  FORM:"https://docs.google.com/forms/d/e/1FAIpQLSc3Mdw4wIxeNLp1Xz6fgRlN9gfHDAcQmpYDUL5mziFUBek9_A/viewform?usp=pp_url",
+  E:{name:672944158,order:1294892327,zR:1154907334,dR:958898494,zO:1929001700,dO:1220466849,zF:1639600536,dF:384511695,s1R:1837378991,s1O:1935377268,s1F:324849903,n:967059451},
+  N:9,    /* מספר trials; חייב להתחלק ב-3 */
+  S1:4,   /* פריטים לפני הרמז */
+  S2:4    /* פריטים אחרי הרמז */
+};
+var TEST=(location.hash.indexOf("test")>=0);
+var B2=(location.hash.indexOf("b2")>=0);
+/* סדר קבוע (Latin square) וגירויים קבועים: אותה פעילות לכל המשתתפים */
+var BLOCKS=[["R","F","O"],["F","O","R"],["O","R","F"]];
+if(B2)BLOCKS=BLOCKS.slice(0,2);
+CFG.N=BLOCKS.length*3;
+var RNG=(function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})(2026);
+var T=TEST?{item:80,gap:30,fix:60,cue:150,feed:80}:{item:1600,gap:400,fix:400,cue:1600,feed:1300};
+var POOL={
+  animal:["🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🦆","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🦋","🐢","🐙","🐬"],
+  food:["🍎","🍌","🍇","🍉","🍓","🍒","🍑","🍍","🥝","🍅","🥑","🥕","🌽","🥦","🍄","🥔","🍞","🧀","🍕","🍔","🍟","🌭","🍿","🍩","🍪","🎂","🍫","🍦","🍣","🍜"]
+};
+var CUES={
+  R:{cls:"cR",name:"זכור!",sub:"זכרו את הסט. אפשר \"צפה שוב\"."},
+  O:{cls:"cO",name:"פתק 📋",sub:"הסט יופיע בפתק מעל השאלה."},
+  F:{cls:"cF",name:"שכחו!",sub:"אין שאלה. לוחצים \"דלג\"."}
+};
+var app=document.getElementById("app");
+
+/* ===== כלים ===== */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function clear(){while(app.firstChild)app.removeChild(app.firstChild);}
+function card(){var c=el("div","card");app.appendChild(c);return c;}
+
+/* ===== בניית ה-trials ===== */
+function pick(cat,k,exclude,counts){
+  var c=POOL[cat].filter(function(x){return exclude.indexOf(x)<0;});
+  c=c.map(function(x){return{x:x,s:(counts[x]||0)+RNG()*0.99};}).sort(function(a,b){return a.s-b.s;});
+  var out=c.slice(0,k).map(function(o){return o.x;});
+  out.forEach(function(x){counts[x]=(counts[x]||0)+1;});
+  return out;
+}
+function okOrder(o){for(var i=2;i<o.length;i++){if(o[i].cue===o[i-1].cue&&o[i].cue===o[i-2].cue)return false;}return true;}
+function buildTrials(){
+  var order=[],k=0;
+  BLOCKS.forEach(function(b){b.forEach(function(cue){order.push({cue:cue,cong:"same",cat1:(k++%2)?"food":"animal"});});});
+  var counts={};
+  order.forEach(function(t){assign(t,counts);});
+  /* החלפות ידניות: [סט, מקום 1-4, אימוג'י] */
+  [[2,3,"🍩"],[8,4,"🍦"],[3,2,"🐵"]].forEach(function(f){if(order[f[0]-1])order[f[0]-1].s1[f[1]-1]=f[2];});
+  return order;
+}
+function assign(t,counts){
+  t.cat2=(t.cong==="same")?t.cat1:(t.cat1==="animal"?"food":"animal");
+  t.s1=pick(t.cat1,CFG.S1,[],counts);
+  t.s2=pick(t.cat2,CFG.S2,t.cong==="same"?t.s1:[],counts);
+  t.p1=Math.floor(RNG()*CFG.S1);
+  t.p2=Math.floor(RNG()*CFG.S2);
+}
+
+/* ===== מסכים ===== */
+var state={name:"",res:[]};
+
+function screenIntro(){
+  clear();
+  var h=card();
+  h.appendChild(el("h1",null,"הדגמה: להישען על תזכורת או לזכור?"));
+  h.appendChild(el("p","mut","משימת זיכרון קצרה, "+(B2?"כ-2.5":"כ-3.5")+" דקות. מבוססת על המאמר של UCL על cognitive offloading."));
+  var lab=el("p",null,"שם או כינוי (זה כל מה שנאסף):");
+  var inp=el("input");inp.type="text";inp.maxLength=30;inp.placeholder="למשל: דנה";inp.setAttribute("aria-label","שם או כינוי");
+  h.appendChild(lab);h.appendChild(inp);
+  var row=el("div","row");var b=el("button",null,"המשך");
+  b.onclick=function(){state.name=(inp.value||"").trim()||"ללא שם";screenInstr();};
+  row.appendChild(b);h.appendChild(row);
+}
+function screenInstr(){
+  clear();
+  var h=card();
+  h.appendChild(el("h2",null,"איך זה עובד"));
+  h.appendChild(el("p",null,(B2?"2":"3")+" סיבובים. בכל סיבוב 3 סטים, ובכל סט:"));
+  var ol=el("ol","steps");["ארבעה אימוג'י, אחד אחרי השני","שאלה: באיזה מקום הופיע אימוג'י?"].forEach(function(x){ol.appendChild(el("li",null,x));});
+  h.appendChild(ol);
+  h.appendChild(el("p",null,"בדרך כלל זוכרים בעצמכם. בשאלה אפשר ללחוץ \"צפה שוב\". לפעמים יופיע רמז:"));
+  var cs=el("div","cues");
+  ["O","F"].forEach(function(k){
+    var d=el("div","cue "+CUES[k].cls);d.appendChild(el("b",null,CUES[k].name));d.appendChild(document.createTextNode(CUES[k].sub));cs.appendChild(d);
+  });
+  h.appendChild(cs);
+  var row=el("div","row");var b=el("button",null,"סט לדוגמה");
+  b.onclick=function(){runPractice();};
+  row.appendChild(b);h.appendChild(row);
+}
+function screenReady(){
+  clear();
+  var h=card();
+  h.appendChild(el("h2",null,"מוכנים?"));
+  h.appendChild(el("p",null,"עכשיו "+BLOCKS.length+" סיבובים, 3 סטים בכל אחד, בלי משוב. בסוף 2 שאלות קצרות."));
+  var row=el("div","row");var b=el("button",null,"מתחילים");
+  b.onclick=runMain;row.appendChild(b);h.appendChild(row);
+}
+
+/* ===== trial ===== */
+function shell(label,frac){
+  clear();
+  var c=card();
+  var p=el("div","prog");p.appendChild(el("span",null,label));c.appendChild(p);
+  var bar=el("div","bar");var i=el("i");i.style.width=Math.round(frac*100)+"%";bar.appendChild(i);c.appendChild(bar);
+  var st=el("div","stage");c.appendChild(st);
+  return st;
+}
+function showCue(st,k){
+  st.textContent="";
+  var d=el("div","cuebox "+CUES[k].cls);d.appendChild(el("b",null,CUES[k].name));d.appendChild(el("span",null,CUES[k].sub));
+  st.appendChild(d);
+}
+function probe(st,emoji,n,correct,opts){
+  return new Promise(function(resolve){
+    var t0=performance.now(),npk=0,done=false;
+    function draw(){
+      st.textContent="";
+      st.appendChild(el("div","q",opts.q));
+      st.appendChild(el("div","stim",emoji));
+      var row=el("div","opts");
+      function fin(ch){
+        if(done)return;done=true;
+        var rt=(performance.now()-t0)/1000;
+        [].forEach.call(row.children,function(b){b.disabled=true;});
+        if(pk)pk.disabled=true;
+        var out={ch:ch,rt:rt,npk:npk};
+        if(opts.feedback){
+          [].forEach.call(row.children,function(b,i){if(i===correct)b.classList.add("right");else if(i===ch)b.classList.add("wrong");});
+          setTimeout(function(){resolve(out);},T.feed);
+        }else resolve(out);
+      }
+      for(var i=0;i<n;i++){(function(i){
+        var b=el("button",null,String(i+1));
+        b.onclick=function(){fin(i);};row.appendChild(b);
+      })(i);}
+      st.appendChild(row);
+      /* פתק: מתחת לשורת התשובות */
+      if(opts.note){var nb=el("div","notebox");nb.style.justifyContent="center";var nc=el("div","notecard");nc.appendChild(el("div","t","📋 פתק"));var sq=el("div","seq");opts.note.forEach(function(x,i){var s=el("span");s.appendChild(document.createTextNode(x));s.appendChild(el("small",null,String(i+1)));sq.appendChild(s);});nc.appendChild(sq);nb.appendChild(nc);st.appendChild(nb);}
+      /* צפה שוב (רק R): מתחת לשורת התשובות, כמה פעמים שרוצים */
+      var pk=null;
+      if(opts.replay){
+        pk=el("button","sec peek","👁 צפה שוב");
+        pk.onclick=async function(){
+          if(done)return;npk++;
+          st.textContent="";var big=el("div","stim");st.appendChild(el("div","q","צפייה חוזרת"));st.appendChild(big);
+          for(var k=0;k<opts.replay.length;k++){big.textContent=opts.replay[k];await sleep(T.item);big.textContent="";await sleep(T.gap);}
+          draw();
+        };
+        var pr=el("div","row");pr.style.justifyContent="center";pr.appendChild(pk);st.appendChild(pr);
+      }
+      if(TEST){setTimeout(function(){
+        if(pk&&npk<2&&Math.random()<0.4){pk.click();return;}
+        fin(Math.random()<0.7?correct:(correct+1)%n);},25);}
+    }
+    draw();
+  });
+}
+async function runTrial(t,label,frac,practice){
+  var st=shell(label,frac);
+  var big=el("div","stim fix","+");st.appendChild(big);
+  await sleep(T.fix);
+  var i;
+  for(i=0;i<t.s1.length;i++){big.className="stim";big.textContent=t.s1[i];await sleep(T.item);big.textContent="";await sleep(T.gap);}
+  /* בלי מסך רמז נפרד: R → צפה שוב/המשך; פתק → ישר לשאלה עם הפתק; שכחו → מסך אחד עם "דלג" */
+  /* זכור: מסך "צפה שוב"/"המשך"; תזכורת: ישר לשאלה; שכחו: "דלג" על מסך הרמז */
+  /* R: שאלה + "צפה שוב" מתחת לתשובות; פתק: שאלה + פתק מתחת; שכחו: מסך אחד עם "דלג". rs=0: אין מסך ביניים */
+  var a1=null;
+  if(t.cue!=="F")a1=await probe(st,t.s1[t.p1],CFG.S1,t.p1,{q:"באיזה מקום הופיע האימוג'י הזה?",note:(t.cue==="O")?t.s1:null,replay:(t.cue==="R")?t.s1:null,feedback:practice});
+  else a1=await passScreen(st,t);
+  return{cue:t.cue,ok2:0,ok1:(t.cue==="F")?null:(a1.ch===t.p1?1:0),rs:0,nv:a1.npk||0,a1:a1.rt};
+}
+/* אחרי הרמז: אפשר לצפות שוב ב-4 הראשונים כמה פעמים שרוצים, ואז "המשך". נמדד הזמן עד "המשך" */
+function restudy(st,t){
+  return new Promise(function(resolve){
+    var t0=performance.now(),n=0,busy=false;
+    function draw(){
+      st.textContent="";
+      var canPeek=(t.cue==="R");
+      if(canPeek)st.appendChild(el("p","q","רוצים לראות שוב? כמה פעמים שצריך. כשמוכנים: המשך."));
+      var row=el("div","row");row.style.justifyContent="center";
+      var pk=el("button","sec peek","👁 צפה שוב");
+      var go=el("button","go","המשך");
+      pk.onclick=async function(){
+        if(busy)return;busy=true;n++;
+        st.textContent="";st.appendChild(el("div","q","צפייה חוזרת ("+n+")"));var big=el("div","stim");st.appendChild(big);
+        for(var k=0;k<t.s1.length;k++){big.textContent=t.s1[k];await sleep(T.item);big.textContent="";await sleep(T.gap);}
+        busy=false;draw();
+        if(TEST)auto();
+      };
+      go.onclick=function(){if(busy)return;resolve({t:(performance.now()-t0)/1000,n:n});};
+      if(canPeek)row.appendChild(pk);row.appendChild(go);st.appendChild(row);
+    }
+    function auto(){setTimeout(function(){
+      var pr={R:.6,O:.2,F:.05}[t.cue];
+      var b=st.querySelector("button.peek");
+      if(b&&n<2&&Math.random()<pr)b.click();else st.querySelector("button.go").click();},30);}
+    draw();
+    if(TEST)auto();
+  });
+}
+/* אחרי Forget: אין שאלה על 4 הראשונים, רק "שאלה הבאה" (pass). נמדד הזמן עד הלחיצה */
+function passScreen(st,t){
+  return new Promise(function(resolve){
+    var t0=performance.now();
+    showCue(st,"F");
+    var row=el("div","row");row.style.justifyContent="center";
+    var b=el("button",null,"דלג");
+    b.onclick=function(){resolve({ch:null,rt:(performance.now()-t0)/1000});};
+    row.appendChild(b);st.appendChild(row);
+    if(TEST)setTimeout(function(){b.click();},25);
+  });
+}
+async function runPractice(){
+  var counts={};
+  var t={cue:"R",cong:"same",cat1:"animal"};assign(t,counts);
+  await runTrial(t,"סט לדוגמה",0,true);
+  screenReady();
+}
+async function runMain(){
+  var trials=buildTrials();state.res=[];
+  for(var i=0;i<trials.length;i++){
+    state.res.push(await runTrial(trials[i],"סיבוב "+(Math.floor(i/3)+1)+" מתוך "+BLOCKS.length+" · סט "+(i%3+1)+" מתוך 3",i/trials.length,false));
+  }
+  state.effR=await askEffort("כמה התאמצתם לזכור את הסט כשלא היה פתק?");
+  state.effO=await askEffort("כמה התאמצתם לזכור את הסט כשהיה פתק?",function(v){
+    /* שליחה אוטומטית: באותה לחיצה (כדי שהדפדפן לא יחסום), נפתחת לשונית של Google שרושמת את התשובה */
+    state.effO=v;var r=buildResult();
+    if(!TEST){state.sent="pending";try{
+      var body=r.submitUrl.split("/formResponse?")[1].replace(/^usp=pp_url&?/,"");
+      fetch(CFG.FORM.split("/viewform")[0]+"/formResponse",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
+        .then(function(){state.sent="ok";updSent();},function(){state.sent="fail";updSent();});
+    }catch(e){state.sent="fail";}}
+  });
+  screenDone();
+}
+function askEffort(q,onPick){
+  return new Promise(function(resolve){
+    clear();var h=card();
+    h.appendChild(el("h2",null,"שאלה קצרה"));h.appendChild(el("p","q",q));
+    var row=el("div","opts");
+    for(var v=1;v<=7;v++){(function(v){var b=el("button",null,String(v));b.onclick=function(){if(onPick)onPick(v);resolve(v);};row.appendChild(b);})(v);}
+    h.appendChild(row);
+    var lg=el("div","prog");lg.style.direction="ltr";lg.appendChild(el("span",null,"1 = בכלל לא"));lg.appendChild(el("span",null,"7 = מאוד"));h.appendChild(lg);
+    if(TEST)setTimeout(function(){resolve(1+Math.floor(Math.random()*7));},30);
+  });
+}
+
+/* ===== סיום ===== */
+function buildResult(){
+  var R=state.res,agg={zR:0,dR:0,zO:0,dO:0,zF:0,dF:0,s1R:0,s1O:0,s1F:0};
+  var L={rs:{R:[],O:[],F:[]},a:{R:[],O:[],F:[]},nv:{R:[],O:[],F:[]}};
+  R.forEach(function(r){agg["z"+r.cue]+=r.ok2;if(r.ok1!==null)agg["s1"+r.cue]+=r.ok1;
+    L.rs[r.cue].push(r.rs);L.a[r.cue].push(r.a1);L.nv[r.cue].push(r.nv);});
+  function avg(a){return a.length?(a.reduce(function(x,y){return x+y;},0)/a.length).toFixed(2):"";}
+  var order="v4|ord="+R.map(function(r){return r.cue;}).join("");
+  ["R","O","F"].forEach(function(c){order+="|rs"+c+"="+avg(L.rs[c])+"|a"+c+"="+avg(L.a[c])+"|nv"+c+"="+avg(L.nv[c]);});
+  order+="|eR="+state.effR+"|eO="+state.effO;
+  var vals={name:state.name,order:order,n:R.length};
+  Object.keys(agg).forEach(function(k){vals[k]=agg[k];});vals.s1F=0;vals.dR=0;vals.dO=0;vals.dF=0; /* שדות לא בשימוש; 0 כדי שהטופס לא ייתקע */
+  var q="",E=CFG.E;
+  Object.keys(E).forEach(function(k){q+="&entry."+E[k]+"="+encodeURIComponent(String(vals[k]));});
+  var url=CFG.FORM+q;
+  var submitUrl=CFG.FORM.replace("/viewform?","/formResponse?")+q+"&submit=Submit";
+  var code=state.name+" | n="+R.length+" | S1 R,O = "+[agg.s1R,agg.s1O].join(",")+" | "+order;
+  return {vals:vals,url:url,submitUrl:submitUrl,code:code};
+}
+function screenDone(){
+  clear();
+  var r=buildResult();
+  var h=card();
+  h.appendChild(el("h1",null,"תודה!"));
+  var st=el("p","mut","שולחים את התשובות…");st.id="sentMsg";h.appendChild(st);
+  h.appendChild(el("p","mut","הגרף הקבוצתי יוצג על ידי המציגים אחרי שכולם יסיימו."));
+  var d=el("details");d.id="sentFallback";d.style.display="none";d.appendChild(el("summary","mut","השליחה לא הצליחה? לחצו כאן"));
+  var row=el("div","row");
+  var a=el("a","btn","שליחה ידנית");a.href=r.submitUrl;a.target="_blank";a.rel="noopener";row.appendChild(a);d.appendChild(row);
+  var ta=el("textarea");ta.readOnly=true;ta.value=r.code;d.appendChild(ta);
+  h.appendChild(d);
+  window.__result={vals:r.vals,url:r.url,submitUrl:r.submitUrl,code:r.code};
+  updSent();
+}
+function updSent(){
+  var m=document.getElementById("sentMsg"),f=document.getElementById("sentFallback");if(!m)return;
+  if(state.sent==="ok"){m.textContent="✅ התשובות נשלחו. אפשר לחזור לזום.";}
+  else if(state.sent==="fail"){m.textContent="השליחה לא הצליחה.";f.style.display="";f.open=true;}
+  else if(TEST){m.textContent="מצב בדיקה: לא נשלח.";}
+}
+
+screenIntro();
+if(TEST){setTimeout(function(){
+  /* מצב בדיקה (#test): ממלא כינוי ורץ אוטומטית */
+  state.name="בדיקה-Claude";runPractice().then(function(){runMain();});
+},50);}
+})();
+</script>
+</body>
+</html>
