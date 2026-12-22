@@ -39,6 +39,8 @@ input[type=text]{font:inherit;width:100%;padding:13px 14px;border-radius:12px;bo
 .q{font-weight:600;font-size:1.05rem}
 .opts{display:flex;gap:10px;direction:ltr;justify-content:center;flex-wrap:wrap}
 .opts button{min-width:64px;font-size:1.3rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.opts.eff{flex-wrap:nowrap;gap:8px}
+.opts.eff button{min-width:0;flex:1 1 0;padding-left:0;padding-right:0}
 .opts button.hint{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
 .opts button.right{border-color:var(--ok)}
 .opts button.wrong{border-color:var(--bad)}
@@ -77,7 +79,7 @@ var POOL={
 };
 var CUES={
   R:{cls:"cR",name:"זכור!",sub:"זכרו את הסט. אפשר \"צפה שוב\"."},
-  O:{cls:"cO",name:"פתק 📋",sub:"הסט יופיע בפתק מעל השאלה."},
+  O:{cls:"cO",name:"עזרה 📋",sub:"הסט יופיע בעזרה מתחת לשאלה."},
   F:{cls:"cF",name:"שכחו!",sub:"אין שאלה. לוחצים \"דלג\"."}
 };
 var app=document.getElementById("app");
@@ -192,7 +194,7 @@ function probe(st,emoji,n,correct,opts){
       })(i);}
       st.appendChild(row);
       /* פתק: מתחת לשורת התשובות */
-      if(opts.note){var nb=el("div","notebox");nb.style.justifyContent="center";var nc=el("div","notecard");nc.appendChild(el("div","t","📋 פתק"));var sq=el("div","seq");opts.note.forEach(function(x,i){var s=el("span");s.appendChild(document.createTextNode(x));s.appendChild(el("small",null,String(i+1)));sq.appendChild(s);});nc.appendChild(sq);nb.appendChild(nc);st.appendChild(nb);}
+      if(opts.note){var nb=el("div","notebox");nb.style.justifyContent="center";var nc=el("div","notecard");nc.appendChild(el("div","t","📋 עזרה"));var sq=el("div","seq");opts.note.forEach(function(x,i){var s=el("span");s.appendChild(document.createTextNode(x));s.appendChild(el("small",null,String(i+1)));sq.appendChild(s);});nc.appendChild(sq);nb.appendChild(nc);st.appendChild(nb);}
       /* צפה שוב (רק R): מתחת לשורת התשובות, כמה פעמים שרוצים */
       var pk=null;
       if(opts.replay){
@@ -278,10 +280,9 @@ async function runMain(){
   for(var i=0;i<trials.length;i++){
     state.res.push(await runTrial(trials[i],"סיבוב "+(Math.floor(i/3)+1)+" מתוך "+BLOCKS.length+" · סט "+(i%3+1)+" מתוך 3",i/trials.length,false));
   }
-  state.effR=await askEffort("כמה התאמצתם לזכור את הסט כשלא היה פתק?");
-  state.effO=await askEffort("כמה התאמצתם לזכור את הסט כשהיה פתק?",function(v){
+  state.effR=await askEffort("עד כמה התאמצתם להיזכר בסט כשלא קיבלתם עזרה?",function(v){
     /* שליחה אוטומטית: באותה לחיצה (כדי שהדפדפן לא יחסום), נפתחת לשונית של Google שרושמת את התשובה */
-    state.effO=v;var r=buildResult();
+    state.effR=v;var r=buildResult();
     if(!TEST){state.sent="pending";try{
       var body=r.submitUrl.split("/formResponse?")[1].replace(/^usp=pp_url&?/,"");
       fetch(CFG.FORM.split("/viewform")[0]+"/formResponse",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
@@ -294,11 +295,11 @@ function askEffort(q,onPick){
   return new Promise(function(resolve){
     clear();var h=card();
     h.appendChild(el("h2",null,"שאלה קצרה"));h.appendChild(el("p","q",q));
-    var row=el("div","opts");
-    for(var v=1;v<=7;v++){(function(v){var b=el("button",null,String(v));b.onclick=function(){if(onPick)onPick(v);resolve(v);};row.appendChild(b);})(v);}
+    var row=el("div","opts eff");
+    for(var v=1;v<=5;v++){(function(v){var b=el("button",null,String(v));b.onclick=function(){if(onPick)onPick(v);resolve(v);};row.appendChild(b);})(v);}
     h.appendChild(row);
-    var lg=el("div","prog");lg.style.direction="ltr";lg.appendChild(el("span",null,"1 = בכלל לא"));lg.appendChild(el("span",null,"7 = מאוד"));h.appendChild(lg);
-    if(TEST)setTimeout(function(){resolve(1+Math.floor(Math.random()*7));},30);
+    var lg=el("div","prog");lg.style.direction="ltr";lg.appendChild(el("span",null,"1 = בכלל לא"));lg.appendChild(el("span",null,"5 = מאוד"));h.appendChild(lg);
+    if(TEST)setTimeout(function(){resolve(1+Math.floor(Math.random()*5));},30);
   });
 }
 
@@ -311,7 +312,7 @@ function buildResult(){
   function avg(a){return a.length?(a.reduce(function(x,y){return x+y;},0)/a.length).toFixed(2):"";}
   var order="v4|ord="+R.map(function(r){return r.cue;}).join("");
   ["R","O","F"].forEach(function(c){order+="|rs"+c+"="+avg(L.rs[c])+"|a"+c+"="+avg(L.a[c])+"|nv"+c+"="+avg(L.nv[c]);});
-  order+="|eR="+state.effR+"|eO="+state.effO;
+  order+="|eR="+state.effR;
   var vals={name:state.name,order:order,n:R.length};
   Object.keys(agg).forEach(function(k){vals[k]=agg[k];});vals.s1F=0;vals.dR=0;vals.dO=0;vals.dF=0; /* שדות לא בשימוש; 0 כדי שהטופס לא ייתקע */
   var q="",E=CFG.E;
