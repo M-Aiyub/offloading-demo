@@ -133,14 +133,12 @@ function screenIntro(){
 function screenInstr(){
   clear();
   var h=card();
-  h.appendChild(el("h2",null,"איך זה עובד"));
-  h.appendChild(el("p",null,(B2?"2":"3")+" סיבובים. בכל סיבוב 3 סטים, ובכל סט:"));
-  var ol=el("ol","steps");["ארבעה אימוג'י, אחד אחרי השני","שאלה: באיזה מקום הופיע אימוג'י?"].forEach(function(x){ol.appendChild(el("li",null,x));});
-  h.appendChild(ol);
-  h.appendChild(el("p",null,"בדרך כלל זוכרים בעצמכם. בשאלה אפשר ללחוץ \"צפה שוב\". לפעמים יופיע רמז:"));
+  h.appendChild(el("h2",null,"בדקו את הזכרון שלכם!"));
+  h.appendChild(el("p",null,"תצטרכו לזכור סט של 4 אימוג'י אחד אחרי השני, ולאחר מכן תקבלו שאלת זיכרון על אחד מהם."));
+  h.appendChild(el("p",null,"במהלך הפעילות תקבלו לפעמים אחד משתי הוראות:"));
   var cs=el("div","cues");
-  ["O","F"].forEach(function(k){
-    var d=el("div","cue "+CUES[k].cls);d.appendChild(el("b",null,CUES[k].name));d.appendChild(document.createTextNode(CUES[k].sub));cs.appendChild(d);
+  [["cO","עזרה","תקבלו תזכורת ואין צורך לזכור בעל פה"],["cF","שכחו!","אין שאלה, אפשר לדלג."]].forEach(function(c){
+    var d=el("div","cue "+c[0]);d.appendChild(el("b",null,c[1]));d.appendChild(document.createTextNode(c[2]));cs.appendChild(d);
   });
   h.appendChild(cs);
   var row=el("div","row");var b=el("button",null,"סט לדוגמה");
